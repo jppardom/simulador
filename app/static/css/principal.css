@@ -1,0 +1,30 @@
+.dashboard-wrapper {
+  min-height: 100vh;
+}
+
+.sidebar-panel {
+  min-height: 100vh;
+  background-color: #1f2937;
+  color: #f9fafb;
+}
+
+.sidebar-panel .nav-link {
+  color: #d1d5db;
+  border-radius: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.sidebar-panel .nav-link:hover,
+.sidebar-panel .nav-link.active {
+  background-color: #374151;
+  color: #ffffff;
+}
+
+.kpi-card {
+  border-left: 4px solid #007bff;
+}
+
+.table-responsive-custom {
+  max-height: 420px;
+  overflow-y: auto;
+}

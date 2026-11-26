@@ -1,0 +1,14 @@
+{%extends "base.html" %}
+{% block title %} {{data.titulo}} {% endblock %}
+
+{% block body %}
+<h1>{{data.descripcion}}</h1>
+    <ul>
+        {% for asignatura in data.asignaturas %}
+        <li>{{asignatura}}</li>
+        {% endfor %}
+    </ul>
+{% endblock %}
+    
+
+</html>
