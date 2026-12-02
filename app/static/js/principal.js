@@ -1,18 +1,7 @@
 document.addEventListener('DOMContentLoaded', function () {
-  const inputFiltro = document.getElementById('filtroTabla');
-  const tabla = document.getElementById('tablaCatalogo');
-
-  if (!inputFiltro || !tabla) {
-    return;
-  }
-
-  inputFiltro.addEventListener('keyup', function () {
-    const termino = this.value.toLowerCase().trim();
-    const filas = tabla.querySelectorAll('tbody tr');
-
-    filas.forEach(function (fila) {
-      const textoFila = fila.textContent.toLowerCase();
-      fila.style.display = textoFila.indexOf(termino) !== -1 ? '' : 'none';
-    });
-  });
+    var destino = document.getElementById('fecha-actual');
+    if (destino) {
+        var opciones = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+        destino.textContent = new Date().toLocaleDateString('es-EC', opciones);
+    }
 });

@@ -1,16 +1,96 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" integrity="sha384-xOolHFLEh07PJGoPkLv1IbcEPTNtaed2xpHsD9ESMhqIYd0nLMwNLD69Npy4HI+N" crossorigin="anonymous">
-    {% block blockCSS %} {% endblock%}
-    <title>{% block title %} {% endblock%}</title>
+    <!-- Bootstrap 4.6.2 (el que tienes en tu proyecto) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <!-- Tu CSS global -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+    
+    {% block blockCSS %} {% endblock %}
+    <title>{% block title %}Simulador Complexivo{% endblock %}</title>
 </head>
-<body class="text-center">
-    {% block body %} {% endblock %}
-    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js" integrity="sha384-DfXdz2htPH0lsSSs5nCTpuj/zy4C+OGpamoFVy38MVBnE+IbbVYUew+OrCXaRkfj" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-Fy6S3B9q64WdZWQUiU+q4/2Lc9npb8tCaSX9FK7E8HnRr0Jz8D6OP9dO5Vg3Q9ct" crossorigin="anonymous"></script>
-    {% block blockJS %} {% endblock%}
+<body class="{% if session.get('rol') %}layout-privado{% else %}layout-publico{% endif %}">
+
+    {% if session.get('rol') %}
+    <!-- Sidebar Dashboard -->
+    <aside id="sidebar" class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-graduation-cap"></i>
+            <span>Complexivo</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li>
+                <a href="{{ url_for('principal') }}" class="{% if request.endpoint == 'principal' %}activo{% endif %}">
+                    <i class="fas fa-home"></i> Inicio
+                </a>
+            </li>
+            {% if session.get('rol') == 'administrador' %}
+                <li class="sidebar-titulo">Administración</li>
+                <li><a href="#"><i class="fas fa-users"></i> Usuarios</a></li>
+                <li><a href="#"><i class="fas fa-layer-group"></i> Especialidades</a></li>
+                <li><a href="#"><i class="fas fa-file-alt"></i> Exámenes</a></li>
+                <li><a href="#"><i class="fas fa-chart-bar"></i> Resultados</a></li>
+            {% elif session.get('rol') == 'coordinador' %}
+                <li class="sidebar-titulo">Docente</li>
+                <li><a href="#"><i class="fas fa-question-circle"></i> Banco de Preguntas</a></li>
+                <li><a href="#"><i class="fas fa-pen-square"></i> Revisión</a></li>
+            {% elif session.get('rol') == 'estudiante' %}
+                <li class="sidebar-titulo">Estudiante</li>
+                <li><a href="#"><i class="fas fa-play-circle"></i> Rendir Examen</a></li>
+                <li><a href="#"><i class="fas fa-history"></i> Mis Intentos</a></li>
+            {% endif %}
+        </ul>
+    </aside>
+    {% endif %}
+
+    <div id="page-content-wrapper">
+        {% if session.get('rol') %}
+        <nav class="topbar navbar navbar-expand">
+            <button id="btn-sidebar" class="btn btn-light btn-sm" type="button">
+                <i class="fas fa-bars"></i>
+            </button>
+            <div class="ml-auto d-flex align-items-center">
+                <span class="badge badge-rol mr-3">
+                    {% if session.get('rol') == 'administrador' %}Administrador
+                    {% elif session.get('rol') == 'coordinador' %}Docente
+                    {% else %}Estudiante{% endif %}
+                </span>
+                <span class="mr-3 text-muted d-none d-md-inline">
+                    <i class="fas fa-user-circle"></i> {{ session.get('nombres') }} {{ session.get('apellidos') }}
+                </span>
+                <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> Salir
+                </a>
+            </div>
+        </nav>
+        {% endif %}
+
+        <main class="container-fluid py-4">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show">
+                            {{ message }}
+                            <button type="button" class="close" data-dismiss="alert">&times;</button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block body %} {% endblock %}
+        </main>
+    </div>
+
+    <!-- jQuery y Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.5.1/dist/jquery.slim.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Tu JS global -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    
+    {% block blockJS %} {% endblock %}
 </body>
 </html>

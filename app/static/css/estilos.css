@@ -1,64 +1,127 @@
-html,
+/* ================= Layout general ================= */
 body {
-    height: 100%;
+    background-color: #f4f6f9;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
 }
 
-body {
-    display: -ms-flexbox;
+:root {
+    --sidebar-ancho: 250px;
+    --sidebar-fondo: #1f2937;
+    --sidebar-texto: #cbd5e1;
+    --sidebar-hover: #111827;
+    --sidebar-activo: #2563eb;
+}
+
+/* Sidebar */
+.sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--sidebar-ancho);
+    height: 100vh;
+    background-color: var(--sidebar-fondo);
+    overflow-y: auto;
+    transition: transform .25s ease-in-out;
+    z-index: 1030;
+}
+
+.sidebar-brand {
     display: flex;
-    -ms-flex-align: center;
     align-items: center;
-    padding-top: 40px;
-    padding-bottom: 40px;
-    background-color: #f5f5f5;
+    gap: .5rem;
+    padding: 1rem 1.25rem;
+    color: #fff;
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
 }
 
-.form-signin {
-    width: 100%;
-    max-width: 330px;
-    padding: 15px;
-    margin: auto;
+.sidebar-menu {
+    list-style: none;
+    margin: 0;
+    padding: .75rem 0;
 }
 
-.form-signin .checkbox {
-    font-weight: 400;
+.sidebar-menu a {
+    display: block;
+    padding: .65rem 1.25rem;
+    color: var(--sidebar-texto);
+    text-decoration: none;
+    font-size: .93rem;
 }
 
-.form-signin .form-control {
-    position: relative;
-    box-sizing: border-box;
-    height: auto;
-    padding: 10px;
-    font-size: 16px;
+.sidebar-menu a i {
+    width: 20px;
+    margin-right: .5rem;
+    text-align: center;
 }
 
-.form-signin .form-control:focus {
-    z-index: 2;
+.sidebar-menu a:hover {
+    background-color: var(--sidebar-hover);
+    color: #fff;
+    text-decoration: none;
 }
 
-.form-signin input[type="email"] {
-    margin-bottom: -1px;
-    border-bottom-right-radius: 0;
-    border-bottom-left-radius: 0;
+.sidebar-menu a.activo {
+    background-color: var(--sidebar-activo);
+    color: #fff;
+    border-left: 3px solid #fff;
 }
 
-.form-signin input[type="password"] {
-    margin-bottom: 10px;
-    border-top-left-radius: 0;
-    border-top-right-radius: 0;
+.sidebar-titulo {
+    padding: .9rem 1.25rem .35rem;
+    font-size: .72rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #6b7280;
 }
 
-.bd-placeholder-img {
-    font-size: 1.125rem;
-    text-anchor: middle;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
+/* Contenido */
+#page-content-wrapper {
+    margin-left: var(--sidebar-ancho); 
+    min-height: 100vh; 
+    transition: margin-left .25s ease-in-out; 
 }
 
-@media (min-width: 768px) {
-    .bd-placeholder-img-lg {
-        font-size: 3.5rem;
+body.layout-publico #page-content-wrapper {
+    margin-left: 0;
+}
+
+.topbar {
+    background-color: #fff;
+    border-bottom: 1px solid #e5e7eb;
+    padding: .6rem 1.25rem;
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+}
+
+.badge-rol {
+    background-color: #e0e7ff;
+    color: #1e40af;
+    font-weight: 600;
+    padding: .4rem .7rem;
+}
+
+body.sidebar-colapsado .sidebar { 
+    transform: translateX(-100%); 
+}
+body.sidebar-colapsado #page-content-wrapper { 
+    margin-left: 0; 
+}
+
+/* Responsive (Celulares y Tablets) */
+@media (max-width: 991.98px) {
+    /* En móvil, por defecto está oculto */
+    .sidebar { 
+        transform: translateX(-100%); 
+    }
+    #page-content-wrapper { 
+        margin-left: 0; 
+    }
+    
+    /* En móvil, si tiene la clase 'abierto', se muestra */
+    .sidebar.abierto { 
+        transform: translateX(0); 
     }
 }

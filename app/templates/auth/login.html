@@ -1,28 +1,55 @@
-{%extends "./base.html" %}
+{% extends 'base.html' %}
 
-{% block title %} Login {% endblock %}
+{% block title %}Iniciar Sesión - Simulador Complexivo{% endblock %}
 
-{% block blockCSS %} <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}"> {% endblock%}
-
-{% block body %}
-<form class="form-signin" action="/login" method="POST">
-  <img class="mb-4" src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="72" height="80">
-  <h1 class="h3 mb-3 font-weight-normal">Ingrese sus credenciales</h1>
-  <label for="inputEmail" class="sr-only">Correo electrónico</label>
-  <input type="email" id="inputEmail" class="form-control" placeholder="Correo electrónico" required autofocus name="correo">
-  <label for="inputPassword" class="sr-only">Contraseña</label>
-  <input type="password" id="inputPassword" class="form-control" placeholder="Contraseña" required name="password">
-  <div class="checkbox mb-3">
-    <label>
-      <input type="checkbox" value="remember-me"> Recordarme
-    </label>
-  </div>
-  <button class="btn btn-lg btn-primary btn-block" type="submit">Iniciar sesión</button>
-  <p class="mt-5 mb-3 text-muted">&copy; 2026-2027</p>
-</form>
+{% block blockCSS %}
+<!-- Enlazamos el archivo CSS específico para el login -->
+<link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
 {% endblock %}
 
-{% block blockJS %} <script src="{{ url_for('static', filename='js/script.js') }}"></script> {% endblock%}
-    
-|
-</html>
+{% block body %}
+<!-- Contenedor Flexbox para centrar horizontal y verticalmente -->
+<div class="container-fluid login-wrapper d-flex justify-content-center align-items-center">
+     <!-- Ajuste responsivo: 11 columnas en móvil, 8 en tablet, 6 en laptop, 4 en PC grande -->
+    <div class="col-11 col-sm-8 col-md-6 col-lg-4">
+        
+        <div class="card login-card">
+            <div class="card-body p-4 text-center">
+                
+                <!-- Logo Institucional -->
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="Logo" class="mb-3" style="max-height: 80px;">
+                
+                <h4 class="mb-3">Ingrese sus credenciales</h4>
+
+                <!-- Formulario -->
+                <form method="POST" action="{{ url_for('login') }}" class="text-left">
+                    <div class="form-group">
+                        <input type="email" class="form-control" name="correo" placeholder="Correo electrónico" required autofocus>
+                    </div>
+                    
+                    <div class="form-group">
+                        <input type="password" class="form-control" name="password" placeholder="Contraseña" required>
+                    </div>
+                    
+                    <div class="form-group form-check mb-3">
+                        <input type="checkbox" class="form-check-input" id="recordarme">
+                        <label class="form-check-label" for="recordarme">Recordarme</label>
+                    </div>
+                    
+                    <!-- btn-lg hace el botón más grande y fácil de tocar en celular -->
+                    <button type="submit" class="btn btn-primary btn-lg btn-block font-weight-bold">
+                        Iniciar sesión
+                    </button>
+                </form>
+                
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="text-center mt-4 text-muted small">
+            &copy; 2026-2027 Simulador Complexivo
+        </div>
+
+    </div>
+</div>
+{% endblock %}

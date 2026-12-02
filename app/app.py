@@ -33,29 +33,27 @@ def login():
                 session["estado"] = logged_user.estado
                 return redirect(url_for("principal"))
             else:
-                print('Contraseña incorrecta')
+                flash('Contraseña incorrecta', 'error')
                 return render_template('auth/login.html')
         else:
-            print('Usuario no encontrado')
+            flash('Usuario no encontrado', 'error')
             return render_template('auth/login.html')
     else:
         return render_template("/auth/login.html")
+
+@app.route("/logout")
+def logout():
+    # Limpiar toda la sesión
+    session.clear()
+    flash("Has cerrado sesión exitosamente.", "success")
+    return redirect(url_for("login"))
 
 @app.route("/principal")
 def principal():
     if "rol" not in session:
         flash("Debes iniciar sesión para acceder al panel principal.", "info")
         return redirect(url_for("login"))
-    usuario_actual = {
-        "id": session.get("usuario_id"),
-        "nombres": session.get("nombres", ""),
-        "apellidos": session.get("apellidos", ""),
-        "correo": session.get("correo", ""),
-        "rol": session.get("correo", ""),
-        "especialidad": session.get("especialidad_id"),
-        "estado": session.get("estado"),
-    }
-    return render_template("/principal.html", usuario=usuario_actual)
+    return render_template("/principal.html")
 if __name__ == "__main__":
     app.config.from_object(config['development'])
     app.run()

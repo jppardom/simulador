@@ -1,277 +1,113 @@
-{%extends "./base.html" %}
+{% extends 'base.html' %}
 
-{% block title %}Dashboard Principal — Simulador Complexivo{% endblock %}
+{% block title %}Inicio - Simulador Complexivo{% endblock %}
 
 {% block blockCSS %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/principal.css') }}">
 {% endblock %}
 
 {% block body %}
-{% set rol_actual = (usuario.rol | default('estudiante')) | lower %}
-
-<div class="container-fluid dashboard-wrapper">
-  <div class="row">
-    <!-- Barra lateral de navegación según rol -->
-    <aside class="col-md-3 col-lg-2 sidebar-panel p-3">
-      <div class="mb-4 border-bottom border-secondary pb-3">
-        <h5 class="mb-1">Simulador Complexivo</h5>
-        <small class="text-muted d-block">
-          {{ usuario.nombres | default('Usuario') }} {{ usuario.apellidos | default('') }}
-        </small>
-        <span class="badge badge-info mt-1 text-uppercase">{{ rol_actual }}</span>
-      </div>
-
-      {% block sidebar_nav %}
-      <ul class="nav flex-column" id="sidebarMenu" role="tablist">
-        <li class="nav-item">
-          <a class="nav-link active" id="tab-resumen-link" data-toggle="pill" href="#panel-resumen" role="tab">
-            Resumen General
-          </a>
-        </li>
-
-        {% if rol_actual == 'administrador' %}
-          <li class="nav-item">
-            <a class="nav-link" id="tab-tablas-link" data-toggle="pill" href="#panel-tablas" role="tab">
-              Administración de Tablas (9)
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" id="tab-usuarios-link" data-toggle="pill" href="#panel-usuarios" role="tab">
-              Usuarios y Especialidades
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" id="tab-examenes-link" data-toggle="pill" href="#panel-examenes" role="tab">
-              Configuración de Exámenes
-            </a>
-          </li>
-        {% elif rol_actual in ['docente', 'coordinador'] %}
-          <li class="nav-item">
-            <a class="nav-link" id="tab-banco-link" data-toggle="pill" href="#panel-banco" role="tab">
-              Banco de Preguntas y Reactivos
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" id="tab-revision-link" data-toggle="pill" href="#panel-revision" role="tab">
-              Revisión de Intentos y Respuestas
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" id="tab-tablas-link" data-toggle="pill" href="#panel-tablas" role="tab">
-              Tablas Académicas
-            </a>
-          </li>
-        {% else %}
-          <li class="nav-item">
-            <a class="nav-link" id="tab-simuladores-link" data-toggle="pill" href="#panel-simuladores" role="tab">
-              Exámenes Disponibles
-            </a>
-          </li>
-          <li class="nav-item">
-            <a class="nav-link" id="tab-intentos-link" data-toggle="pill" href="#panel-intentos" role="tab">
-              Mis Intentos y Notas
-            </a>
-          </li>
-        {% endif %}
-      </ul>
-      {% endblock %}
-    </aside>
-
-    <!-- Área principal del Dashboard -->
-    <main class="col-md-9 col-lg-10 p-4">
-      <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-3 mb-4">
-        <div>
-          <h2 class="h4 mb-1">Panel de Control — {{ rol_actual | capitalize }}</h2>
-          <p class="text-muted mb-0">
-            Gestión integral del simulador de examen complexivo (BD: <code>simulador</code>)
-          </p>
-        </div>
-        <div class="mt-2 mt-md-0">
-          {% if rol_actual == 'administrador' %}
-            <a href="#" class="btn btn-primary btn-sm">
-              Nuevo Examen
-            </a>
-            <a href="#" class="btn btn-outline-secondary btn-sm">
-              Gestionar Usuarios
-            </a>
-          {% elif rol_actual in ['docente', 'coordinador'] %}
-            <a href="#" class="btn btn-primary btn-sm">
-              Nueva Pregunta
-            </a>
-            <a href="#" class="btn btn-outline-info btn-sm">
-              Calificar Pendientes
-            </a>
-          {% else %}
-            <a href="#" class="btn btn-success btn-sm">
-              Iniciar Simulador
-            </a>
-          {% endif %}
-        </div>
-      </div>
-
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          {% for category, message in messages %}
-            <div class="alert alert-{{ category if category in ['primary','secondary','success','danger','warning','info','light','dark'] else 'info' }} alert-dismissible fade show" role="alert">
-              {{ message }}
-              <button type="button" class="close" data-dismiss="alert" aria-label="Cerrar">
-                <span aria-hidden="true">&times;</span>
-              </button>
-            </div>
-          {% endfor %}
-        {% endif %}
-      {% endwith %}
-
-      <!-- Tarjetas KPI de las tablas del esquema -->
-      {% block dashboard_kpis %}
-      <div class="row mb-4" id="kpiCards">
-        <div class="col-sm-6 col-xl-3 mb-3">
-          <div class="card kpi-card shadow-sm h-100">
-            <div class="card-body">
-              <div class="text-muted small">Especialidades</div>
-              <div class="h4 font-weight-bold mb-0" data-kpi="especialidades">1</div>
-            </div>
-          </div>
-        </div>
-        <div class="col-sm-6 col-xl-3 mb-3">
-          <div class="card kpi-card shadow-sm h-100">
-            <div class="card-body">
-              <div class="text-muted small">Exámenes</div>
-              <div class="h4 font-weight-bold mb-0" data-kpi="examenes">1</div>
-            </div>
-          </div>
-        </div>
-        <div class="col-sm-6 col-xl-3 mb-3">
-          <div class="card kpi-card shadow-sm h-100">
-            <div class="card-body">
-              <div class="text-muted small">Preguntas</div>
-              <div class="h4 font-weight-bold mb-0" data-kpi="preguntas">1</div>
-            </div>
-          </div>
-        </div>
-        <div class="col-sm-6 col-xl-3 mb-3">
-          <div class="card kpi-card shadow-sm h-100">
-            <div class="card-body">
-              <div class="text-muted small">Intentos</div>
-              <div class="h4 font-weight-bold mb-0" data-kpi="intentos">1</div>
-            </div>
-          </div>
-        </div>
-      </div>
-      {% endblock %}
-
-      <div class="tab-content" id="dashboardTabContent">
-        <!-- Pestaña Resumen -->
-        <div class="tab-pane fade show active" id="panel-resumen" role="tabpanel">
-          {% block role_workspace %}
-          <div class="card shadow-sm mb-4">
-            <div class="card-header bg-white">
-              <strong>Espacio de Trabajo — {{ rol_actual | capitalize }}</strong>
-            </div>
-            <div class="card-body">
-              {% if rol_actual == 'administrador' %}
-                <p class="mb-2">Control total sobre las 9 tablas de la base de datos <code>simulador</code>: catálogo de especialidades, parámetros de exámenes, usuarios, preguntas y registros de evaluación.</p>
-              {% elif rol_actual in ['docente', 'coordinador'] %}
-                <p class="mb-2">Gestión de preguntas (<code>opcion_multiple</code>, <code>verdadero_falso</code>, <code>comparacion</code>, <code>abierta</code>), opciones, pares de comparación y revisión de respuestas en <code>intentos</code> / <code>respuestas</code>.</p>
-              {% else %}
-                <p class="mb-2">Consulta de exámenes activos, ejecución de intentos (<code>en_curso</code>, <code>pendiente_revision</code>, <code>calificado</code>) y revisión de calificaciones registradas.</p>
-              {% endif %}
-            </div>
-          </div>
-          {% endblock %}
-
-          <!-- Administración centralizada de todas las tablas de simulador.sql -->
-          {% block tablas_admin %}
-          <div class="card shadow-sm">
-            <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center">
-              <strong>Administración de Tablas del Esquema</strong>
-              <input type="text" id="filtroTabla" class="form-control form-control-sm w-auto mt-2 mt-sm-0" placeholder="Filtrar tabla o descripción...">
-            </div>
-            <div class="card-body p-0">
-              <div class="table-responsive table-responsive-custom">
-                <table class="table table-hover table-striped mb-0" id="tablaCatalogo">
-                  <thead class="thead-dark">
-                    <tr>
-                      <th>Tabla</th>
-                      <th>Columnas Clave</th>
-                      <th>Registros</th>
-                      <th>Permisos ({{ rol_actual }})</th>
-                      <th class="text-right">Acciones</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {% for item in tablas_info %}
-                    <tr>
-                      <td><code>{{ item.nombre }}</code></td>
-                      <td><small>{{ item.columnas }}</small></td>
-                      <td><span class="badge badge-secondary">{{ item.total }}</span></td>
-                      <td>
-                        {% if rol_actual == 'administrador' %}
-                          <span class="badge badge-success">CRUD Completo</span>
-                        {% elif rol_actual in ['docente', 'coordinador'] %}
-                          {% if item.nombre in ['preguntas', 'opciones', 'pares_comparacion', 'respuestas'] %}
-                            <span class="badge badge-primary">Lectura / Escritura / Revisión</span>
-                          {% else %}
-                            <span class="badge badge-light border text-dark">Solo Lectura</span>
-                          {% endif %}
-                        {% else %}
-                          {% if item.nombre in ['intentos', 'intento_preguntas', 'respuestas'] %}
-                            <span class="badge badge-info">Propio / Simulador</span>
-                          {% elif item.nombre in ['examenes', 'especialidades'] %}
-                            <span class="badge badge-light border text-dark">Consulta</span>
-                          {% else %}
-                            <span class="badge badge-secondary">Restringido</span>
-                          {% endif %}
-                        {% endif %}
-                      </td>
-                      <td class="text-right">
-                        <a href="{{ url_for('administrar_tabla', tabla=item.nombre) }}" class="btn btn-sm btn-outline-primary">
-                          Abrir
-                        </a>
-                      </td>
-                    </tr>
-                    {% endfor %}
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-          {% endblock %}
-        </div>
-
-        <!-- Pestañas adicionales según rol -->
-        {% if rol_actual == 'administrador' %}
-          <div class="tab-pane fade" id="panel-tablas" role="tabpanel">
-            <div class="card shadow-sm"><div class="card-body">Acceso directo a las 9 tablas: <code>especialidades</code>, <code>examenes</code>, <code>intento_preguntas</code>, <code>intentos</code>, <code>opciones</code>, <code>pares_comparacion</code>, <code>preguntas</code>, <code>respuestas</code> y <code>usuarios</code>.</div></div>
-          </div>
-          <div class="tab-pane fade" id="panel-usuarios" role="tabpanel">
-            <div class="card shadow-sm"><div class="card-body">Administración de <code>usuarios</code> (<code>cedula</code>, <code>nombres</code>, <code>apellidos</code>, <code>correo</code>, <code>rol</code>, <code>especialidad_id</code>, <code>activo</code>) y <code>especialidades</code>.</div></div>
-          </div>
-          <div class="tab-pane fade" id="panel-examenes" role="tabpanel">
-            <div class="card shadow-sm"><div class="card-body">Configuración de <code>examenes</code> (<code>nombre</code>, <code>duracion_minutos</code>, <code>cantidad_generales</code>, <code>cantidad_especificas</code>, <code>activo</code>).</div></div>
-          </div>
-        {% elif rol_actual in ['docente', 'coordinador'] %}
-          <div class="tab-pane fade" id="panel-banco" role="tabpanel">
-            <div class="card shadow-sm"><div class="card-body">Gestión de <code>preguntas</code> (<code>general</code> / <code>especifica</code>), <code>opciones</code> y <code>pares_comparacion</code>.</div></div>
-          </div>
-          <div class="tab-pane fade" id="panel-revision" role="tabpanel">
-            <div class="card shadow-sm"><div class="card-body">Revisión de <code>intentos</code> y asignación de <code>puntaje</code> / <code>revisada_por</code> en <code>respuestas</code>.</div></div>
-          </div>
-          <div class="tab-pane fade" id="panel-tablas" role="tabpanel">
-            <div class="card shadow-sm"><div class="card-body">Consulta de tablas académicas relacionadas con evaluaciones y bancos de preguntas.</div></div>
-          </div>
-        {% else %}
-          <div class="tab-pane fade" id="panel-simuladores" role="tabpanel">
-            <div class="card shadow-sm"><div class="card-body">Selección de exámenes activos (<code>examenes.activo = 1</code>) para iniciar un nuevo registro en <code>intentos</code>.</div></div>
-          </div>
-          <div class="tab-pane fade" id="panel-intentos" role="tabpanel">
-            <div class="card shadow-sm"><div class="card-body">Historial de <code>intentos</code> propios (<code>en_curso</code>, <code>pendiente_revision</code>, <code>calificado</code>) y <code>nota</code> obtenida.</div></div>
-          </div>
-        {% endif %}
-      </div>
-    </main>
-  </div>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">Panel de inicio</h1>
+        <p class="text-muted mb-0">
+            Bienvenido, {{ session.get('nombres') }} {{ session.get('apellidos') }}.
+        </p>
+    </div>
+    <span class="text-muted small">
+        <i class="far fa-calendar-alt"></i> <span id="fecha-actual"></span>
+    </span>
 </div>
+
+{# ================== ADMINISTRADOR ================== #}
+{% if session.get('rol') == 'administrador' %}
+<div class="row">
+    <div class="col-md-6 col-xl-3">
+        <a href="#" class="tarjeta-dashboard">
+            <div class="tarjeta-icono bg-azul"><i class="fas fa-users"></i></div>
+            <div>
+                <div class="tarjeta-titulo">Usuarios</div>
+                <div class="tarjeta-texto">Altas, roles y estado</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <a href="#" class="tarjeta-dashboard">
+            <div class="tarjeta-icono bg-verde"><i class="fas fa-layer-group"></i></div>
+            <div>
+                <div class="tarjeta-titulo">Especialidades</div>
+                <div class="tarjeta-texto">Carreras registradas</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <a href="#" class="tarjeta-dashboard">
+            <div class="tarjeta-icono bg-naranja"><i class="fas fa-file-alt"></i></div>
+            <div>
+                <div class="tarjeta-titulo">Exámenes</div>
+                <div class="tarjeta-texto">Configuración y duración</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <a href="#" class="tarjeta-dashboard">
+            <div class="tarjeta-icono bg-morado"><i class="fas fa-chart-bar"></i></div>
+            <div>
+                <div class="tarjeta-titulo">Resultados</div>
+                <div class="tarjeta-texto">Notas de estudiantes</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+{# ================== DOCENTE (coordinador) ================== #}
+{% elif session.get('rol') == 'coordinador' %}
+<div class="row">
+    <div class="col-md-6 col-xl-4">
+        <a href="#" class="tarjeta-dashboard">
+            <div class="tarjeta-icono bg-naranja"><i class="fas fa-question-circle"></i></div>
+            <div>
+                <div class="tarjeta-titulo">Banco de Preguntas</div>
+                <div class="tarjeta-texto">Crear generales y específicas</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <a href="#" class="tarjeta-dashboard">
+            <div class="tarjeta-icono bg-rojo"><i class="fas fa-pen-square"></i></div>
+            <div>
+                <div class="tarjeta-titulo">Revisión</div>
+                <div class="tarjeta-texto">Calificar respuestas abiertas</div>
+            </div>
+        </a>
+    </div>
+</div>
+
+{# ================== ESTUDIANTE ================== #}
+{% elif session.get('rol') == 'estudiante' %}
+<div class="row">
+    <div class="col-md-6 col-xl-4">
+        <a href="#" class="tarjeta-dashboard">
+            <div class="tarjeta-icono bg-verde"><i class="fas fa-play-circle"></i></div>
+            <div>
+                <div class="tarjeta-titulo">Rendir Examen</div>
+                <div class="tarjeta-texto">Iniciar un nuevo intento</div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <a href="#" class="tarjeta-dashboard">
+            <div class="tarjeta-icono bg-azul"><i class="fas fa-history"></i></div>
+            <div>
+                <div class="tarjeta-titulo">Mis Intentos</div>
+                <div class="tarjeta-texto">Historial y notas</div>
+            </div>
+        </a>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning">Tu usuario no tiene un rol reconocido.</div>
+{% endif %}
 {% endblock %}
 
 {% block blockJS %}
