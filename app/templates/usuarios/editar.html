@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Editar Usuario{% endblock %}
+
+{% block blockCSS %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/usuarios.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">Editar Usuario: {{ usuario.nombres }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('usuarios.editar', id=usuario.id) }}">
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Cédula</label>
+                            <input type="text" class="form-control" name="cedula" value="{{ usuario.cedula }}" required maxlength="10">
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Correo</label>
+                            <input type="email" class="form-control" name="correo" value="{{ usuario.correo }}" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Nombres</label>
+                            <input type="text" class="form-control" name="nombres" value="{{ usuario.nombres }}" required>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Apellidos</label>
+                            <input type="text" class="form-control" name="apellidos" value="{{ usuario.apellidos }}" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Nueva Contraseña (Dejar en blanco para no cambiarla)</label>
+                        <input type="password" class="form-control" name="password">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-4">
+                            <label>Rol</label>
+                            <select class="form-control" name="rol" required>
+                                <option value="estudiante" {% if usuario.rol == 'estudiante' %}selected{% endif %}>Estudiante</option>
+                                <option value="coordinador" {% if usuario.rol == 'coordinador' %}selected{% endif %}>Docente</option>
+                                <option value="administrador" {% if usuario.rol == 'administrador' %}selected{% endif %}>Administrador</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Especialidad</label>
+                            <select class="form-control" name="especialidad_id" required>
+                                {% for esp in especialidades %}
+                                <option value="{{ esp[0] }}" {% if usuario.especialidad == esp[0] %}selected{% endif %}>{{ esp[1] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Estado</label>
+                            <select class="form-control" name="activo" required>
+                                <option value="1" {% if usuario.estado == 1 %}selected{% endif %}>Activo</option>
+                                <option value="0" {% if usuario.estado == 0 %}selected{% endif %}>Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-4">
+                        <a href="{{ url_for('usuarios.lista') }}" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Actualizar Usuario</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

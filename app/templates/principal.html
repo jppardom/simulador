@@ -23,7 +23,7 @@
 {% if session.get('rol') == 'administrador' %}
 <div class="row">
     <div class="col-md-6 col-xl-3">
-        <a href="#" class="tarjeta-dashboard">
+        <a href="{{ url_for('usuarios.lista') }}"" class="tarjeta-dashboard">
             <div class="tarjeta-icono bg-azul"><i class="fas fa-users"></i></div>
             <div>
                 <div class="tarjeta-titulo">Usuarios</div>
@@ -41,7 +41,7 @@
         </a>
     </div>
     <div class="col-md-6 col-xl-3">
-        <a href="#" class="tarjeta-dashboard">
+        <a href="{{url_for('preguntas.lista')}}" class="tarjeta-dashboard">
             <div class="tarjeta-icono bg-naranja"><i class="fas fa-file-alt"></i></div>
             <div>
                 <div class="tarjeta-titulo">Exámenes</div>
@@ -64,7 +64,7 @@
 {% elif session.get('rol') == 'coordinador' %}
 <div class="row">
     <div class="col-md-6 col-xl-4">
-        <a href="#" class="tarjeta-dashboard">
+        <a href="{{ url_for('preguntas.lista')}}" class="tarjeta-dashboard">
             <div class="tarjeta-icono bg-naranja"><i class="fas fa-question-circle"></i></div>
             <div>
                 <div class="tarjeta-titulo">Banco de Preguntas</div>

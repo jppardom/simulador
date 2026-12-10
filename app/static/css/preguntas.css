@@ -1,0 +1,21 @@
+/* Estilos para el formulario de preguntas */
+#contenedor-opciones .input-group-text {
+    cursor: pointer;
+}
+
+#contenedor-opciones input[type="radio"] {
+    cursor: pointer;
+    width: 1.2rem;
+    height: 1.2rem;
+}
+
+@media (max-width: 576px) {
+    /* En celulares hacemos que los inputs se apilen */
+    .form-row > div {
+        margin-bottom: 15px;
+    }
+    
+    .card-header h4 {
+        font-size: 1.2rem;
+    }
+}

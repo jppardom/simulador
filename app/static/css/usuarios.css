@@ -1,0 +1,28 @@
+/* Ajustes responsivos para la tabla */
+.table-responsive {
+    border-radius: 0 0 .5rem .5rem;
+}
+
+.table th, .table td {
+    vertical-align: middle;
+}
+
+/* Estilos para el input de archivos en móviles */
+.custom-file-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 576px) {
+    /* En celulares hacemos la fuente un poco más pequeña en tablas */
+    .table {
+        font-size: 0.85rem;
+    }
+    
+    /* Hacer que el botón de CSV ocupe todo el ancho en móviles */
+    .form-inline .btn {
+        width: 100% !important;
+        margin-top: 10px;
+    }
+}

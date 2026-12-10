@@ -24,19 +24,19 @@
         </div>
         <ul class="sidebar-menu">
             <li>
-                <a href="{{ url_for('principal') }}" class="{% if request.endpoint == 'principal' %}activo{% endif %}">
+                <a href="{{ url_for('auth.principal') }}" class="{% if request.endpoint == 'principal' %}activo{% endif %}">
                     <i class="fas fa-home"></i> Inicio
                 </a>
             </li>
             {% if session.get('rol') == 'administrador' %}
                 <li class="sidebar-titulo">Administración</li>
-                <li><a href="#"><i class="fas fa-users"></i> Usuarios</a></li>
+                <li><a href="{{ url_for('usuarios.lista') }}"><i class="fas fa-users"></i> Usuarios</a></li>
                 <li><a href="#"><i class="fas fa-layer-group"></i> Especialidades</a></li>
-                <li><a href="#"><i class="fas fa-file-alt"></i> Exámenes</a></li>
+                <li><a href="{{ url_for('preguntas.lista') }}"><i class="fas fa-file-alt"></i> Exámenes</a></li>
                 <li><a href="#"><i class="fas fa-chart-bar"></i> Resultados</a></li>
             {% elif session.get('rol') == 'coordinador' %}
                 <li class="sidebar-titulo">Docente</li>
-                <li><a href="#"><i class="fas fa-question-circle"></i> Banco de Preguntas</a></li>
+                <li><a href="{{ url_for('preguntas.lista') }}"><i class="fas fa-question-circle"></i> Banco de Preguntas</a></li>
                 <li><a href="#"><i class="fas fa-pen-square"></i> Revisión</a></li>
             {% elif session.get('rol') == 'estudiante' %}
                 <li class="sidebar-titulo">Estudiante</li>
@@ -62,7 +62,7 @@
                 <span class="mr-3 text-muted d-none d-md-inline">
                     <i class="fas fa-user-circle"></i> {{ session.get('nombres') }} {{ session.get('apellidos') }}
                 </span>
-                <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm">
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-outline-danger btn-sm">
                     <i class="fas fa-sign-out-alt"></i> Salir
                 </a>
             </div>

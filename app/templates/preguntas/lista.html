@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Banco de Preguntas{% endblock %}
+
+{% block blockCSS %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/preguntas.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+    <h2>Banco de Preguntas</h2>
+    <a href="{{ url_for('preguntas.crear') }}" class="btn btn-success my-2"><i class="fas fa-plus"></i> Nueva Pregunta</a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Enunciado</th>
+                        <th>Tipo</th>
+                        <th>Ámbito</th>
+                        <th>Puntos</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in preguntas %}
+                    <tr>
+                        <td>{{ p.id }}</td>
+                        <td>{{ p.enunciado|truncate(60) }}</td>
+                        <td><span class="badge badge-secondary">{{ p.tipo|replace('_', ' ')|capitalize }}</span></td>
+                        <td>
+                            {% if p.ambito == 'general' %}
+                                <span class="badge badge-info">General</span>
+                            {% else %}
+                                <span class="badge badge-warning">Específica</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ p.puntos }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center py-3">No hay preguntas registradas.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

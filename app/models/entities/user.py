@@ -1,7 +1,7 @@
 from werkzeug.security import check_password_hash,generate_password_hash
 
 class user:
-    def __init__(self, id, cedula, nombres, apellidos, correo, password, rol="", especidad=None, estado=None)-> None:
+    def __init__(self, id, cedula, nombres, apellidos, correo, password, rol, especidad, estado):
         self.id = id
         self.cedula = cedula
         self.nombres = nombres

@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+{% block title %}Crear Pregunta{% endblock %}
+
+{% block blockCSS %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/preguntas.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <h4 class="mb-0">Registrar Nueva Pregunta</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <strong>Recordatorio de Puntos:</strong> Recuerda que el examen total vale 100 puntos. Las generales suman 20 y las específicas 80.
+                </div>
+
+                <form method="POST" action="{{ url_for('preguntas.crear') }}" id="form-pregunta">
+                    <div class="form-group">
+                        <label>Enunciado de la pregunta</label>
+                        <textarea class="form-control" name="enunciado" rows="3" required></textarea>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group col-md-4">
+                            <label>Tipo</label>
+                            <select class="form-control" name="tipo" id="select-tipo" required>
+                                <option value="opcion_multiple">Opción Múltiple</option>
+                                <option value="verdadero_falso">Verdadero / Falso</option>
+                                <option value="abierta">Abierta</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label>Ámbito</label>
+                            <select class="form-control" name="ambito" id="select-ambito" required>
+                                <option value="general">General (Todos)</option>
+                                <option value="especifica">Específica (Por carrera)</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-md-4" id="grupo-especialidad" style="display: none;">
+                            <label>Especialidad</label>
+                            <select class="form-control" name="especialidad_id">
+                                {% for esp in especialidades %}
+                                <option value="{{ esp[0] }}">{{ esp[1] }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Puntos (Ej: 2.00 para general, 4.00 para específica)</label>
+                        <input type="number" step="0.01" class="form-control" name="puntos" value="2.00" required>
+                    </div>
+
+                    <hr>
+                    
+                    <!-- SECCIÓN DE OPCIONES -->
+                    <div id="seccion-opciones">
+                        <h5 class="mb-3">Opciones de Respuesta</h5>
+                        <div id="contenedor-opciones">
+                            <!-- Las opciones se generan aquí con JS, pero ponemos 2 por defecto -->
+                            <div class="input-group mb-2 opcion-row">
+                                <div class="input-group-prepend">
+                                    <div class="input-group-text">
+                                        <input type="radio" name="opcion_correcta" value="0" required>
+                                    </div>
+                                </div>
+                                <input type="text" class="form-control" name="opcion_texto[]" placeholder="Opción 1" required>
+                            </div>
+                            <div class="input-group mb-2 opcion-row">
+                                <div class="input-group-prepend">
+                                    <div class="input-group-text">
+                                        <input type="radio" name="opcion_correcta" value="1" required>
+                                    </div>
+                                </div>
+                                <input type="text" class="form-control" name="opcion_texto[]" placeholder="Opción 2" required>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-outline-secondary btn-sm mt-2" id="btn-agregar-opcion">
+                            <i class="fas fa-plus"></i> Agregar otra opción
+                        </button>
+                    </div>
+
+                    <div class="d-flex justify-content-end mt-4">
+                        <a href="{{ url_for('preguntas.lista') }}" class="btn btn-secondary mr-2">Cancelar</a>
+                        <button type="submit" class="btn btn-primary">Guardar Pregunta</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block blockJS %}
+<script src="{{ url_for('static', filename='js/preguntas.js') }}"></script>
+{% endblock %}

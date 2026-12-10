@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Gestión de Usuarios{% endblock %}
+
+{% block blockCSS %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/usuarios.css') }}">
+{% endblock %}
+
+{% block body %}
+{% if session.get('errores_csv') %}
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <h5 class="alert-heading"><i class="fas fa-exclamation-triangle"></i> Errores en la carga del CSV</h5>
+    <hr>
+    <ul class="mb-0 pl-3" style="max-height: 200px; overflow-y: auto;">
+        {% for error in session['errores_csv'] %}
+            <li>{{ error }}</li>
+        {% endfor %}
+    </ul>
+    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+        <span aria-hidden="true">&times;</span>
+    </button>
+</div>
+<!-- Limpiamos los errores de la sesión para que no se muestren de nuevo si recargas la página -->
+{% set _ = session.pop('errores_csv', None) %}
+{% endif %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
+    <h2>Gestión de Usuarios</h2>
+    <a href="{{ url_for('usuarios.crear') }}" class="btn btn-success my-2"><i class="fas fa-plus"></i> Nuevo Usuario</a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-file-csv text-primary"></i> Carga Masiva de Estudiantes</h5>
+                <p class="text-muted small">El archivo CSV debe tener las columnas: <strong>Cédula, Nombres, Apellidos, Correo, ID Especialidad</strong> (sin encabezados o con ellos, el sistema los ignorará). La contraseña por defecto será la cédula.</p>
+                <form action="{{ url_for('usuarios.usuarios_cargar_csv') }}" method="POST" enctype="multipart/form-data" class="form-inline flex-column flex-sm-row">
+                    <div class="custom-file mb-2 mb-sm-0 mr-sm-2 w-100">
+                        <input type="file" class="custom-file-input" id="archivo_csv" name="archivo_csv" accept=".csv" required>
+                        <label class="custom-file-label" for="archivo_csv">Seleccionar archivo CSV...</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 w-sm-auto">Subir CSV</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover table-striped mb-0">
+                <thead class="thead-dark">
+                    <tr>
+                        <th>Cédula</th>
+                        <th>Nombres</th>
+                        <th>Correo</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th> <!-- NUEVA COLUMNA -->
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in usuarios %}
+                    <tr>
+                        <td>{{ u.cedula }}</td>
+                        <td>{{ u.nombres }} {{ u.apellidos }}</td>
+                        <td>{{ u.correo }}</td>
+                        <td><span class="badge badge-info">{{ u.rol|capitalize }}</span></td>
+                        <td>
+                            {% if u.estado == 1 %}
+                            <span class="badge badge-success">Activo</span>
+                            {% else %}
+                            <span class="badge badge-danger">Inactivo</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center text-nowrap">
+                            <!-- Botón Editar -->
+                            <a href="{{ url_for('usuarios.editar', id=u.id) }}" class="btn btn-sm btn-primary" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <!-- Botón Eliminar (Usa un formulario POST por seguridad) -->
+                            <form action="{{ url_for('usuarios.eliminar', id=u.id) }}" method="POST" class="d-inline form-eliminar">
+                                <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">
+                                    <i class="fas fa-trash-alt"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="6" class="text-center py-3">No hay usuarios registrados.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block blockJS %}
+<script src="{{ url_for('static', filename='js/usuarios.js') }}"></script>
+{% endblock %}
