@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Importar preguntas Moodle XML{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Importar preguntas desde Moodle (XML)</h2>
+    <p>Soporta preguntas de <strong>opción múltiple</strong> y <strong>verdadero/falso</strong>.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" enctype="multipart/form-data">
+        <div class="mb-3">
+            <label class="form-label">Archivo XML de Moodle:</label>
+            <input type="file" name="xml_file" accept=".xml" class="form-control" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Ámbito:</label>
+            <input type="text" name="ambito" class="form-control" value="General" required>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">ID de Especialidad:</label>
+            <input type="number" name="especialidad_id" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Subir e importar</button>
+    </form>
+</div>
+{% endblock %}

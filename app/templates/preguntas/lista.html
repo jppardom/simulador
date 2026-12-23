@@ -8,8 +8,63 @@
 {% block body %}
 <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap">
     <h2>Banco de Preguntas</h2>
-    <a href="{{ url_for('preguntas.crear') }}" class="btn btn-success my-2"><i class="fas fa-plus"></i> Nueva Pregunta</a>
+    <a href="{{ url_for('preguntas.crear') }}" class="btn btn-success my-2">
+        <i class="fas fa-plus"></i> Nueva Pregunta
+    </a>
 </div>
+
+<!-- ========================================================= -->
+<!-- CARGA MASIVA DE PREGUNTAS (Estilo Imagen 1)               -->
+<!-- ========================================================= -->
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+        <h5 class="mb-2">
+            <i class="fas fa-file-code text-primary mr-1"></i>
+            <strong>Carga Masiva de Preguntas</strong>
+        </h5>
+        <p class="text-muted small mb-3">
+            El archivo XML debe ser exportado de Moodle con preguntas de <strong>opción múltiple</strong> y
+            <strong>verdadero/falso</strong>. Las preguntas se registrarán en el ámbito y especialidad indicados.
+        </p>
+
+        <form method="POST"
+              action="{{ url_for('preguntas.importar_xml') }}"
+              enctype="multipart/form-data">
+
+            <div class="form-row mb-2">
+                <div class="col-md-4 mb-2">
+                    <select name="ambito" class="form-control form-control-sm" required>
+                        <option value="general">Ámbito: General</option>
+                        <option value="especifica">Ámbito: Específica</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-2">
+                    <input type="number"
+                           name="especialidad_id"
+                           class="form-control form-control-sm"
+                           placeholder="ID Especialidad (si es Específica)">
+                </div>
+            </div>
+
+            <div class="input-group mb-2">
+                <div class="custom-file">
+                    <input type="file"
+                           name="xml_file"
+                           id="xml_file"
+                           class="custom-file-input"
+                           accept=".xml"
+                           required>
+                    <label class="custom-file-label" for="xml_file">Seleccionar archivo XML...</label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                Subir XML
+            </button>
+        </form>
+    </div>
+</div>
+<!-- ========================================================= -->
 
 <div class="card shadow-sm">
     <div class="card-body p-0">
@@ -29,7 +84,11 @@
                     <tr>
                         <td>{{ p.id }}</td>
                         <td>{{ p.enunciado|truncate(60) }}</td>
-                        <td><span class="badge badge-secondary">{{ p.tipo|replace('_', ' ')|capitalize }}</span></td>
+                        <td>
+                            <span class="badge badge-secondary">
+                                {{ p.tipo|replace('_', ' ')|capitalize }}
+                            </span>
+                        </td>
                         <td>
                             {% if p.ambito == 'general' %}
                                 <span class="badge badge-info">General</span>
@@ -40,11 +99,21 @@
                         <td>{{ p.puntos }}</td>
                     </tr>
                     {% else %}
-                    <tr><td colspan="5" class="text-center py-3">No hay preguntas registradas.</td></tr>
+                    <tr>
+                        <td colspan="5" class="text-center py-3">No hay preguntas registradas.</td>
+                    </tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
 </div>
+
+<!-- Script para mostrar el nombre del archivo seleccionado -->
+<script>
+document.querySelector('.custom-file-input').addEventListener('change', function(e) {
+    var fileName = e.target.files[0] ? e.target.files[0].name : 'Seleccionar archivo XML...';
+    e.target.nextElementSibling.innerText = fileName;
+});
+</script>
 {% endblock %}

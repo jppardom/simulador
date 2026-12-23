@@ -62,3 +62,53 @@ def crear():
     cursor.execute("SELECT id, nombre FROM especialidades WHERE activa = 1")
     especialidades = cursor.fetchall()
     return render_template("preguntas/crear.html", especialidades=especialidades)
+
+@preguntas_bp.route("/importar-xml", methods=["POST"])
+def importar_xml():
+    from models.entities.moodle_parser import parse_moodle_xml
+    from app import db  # mantén la misma forma en que importas db en este archivo
+
+    # Endpoint real de tu vista de listado
+    endpoint_lista = "preguntas.lista"
+
+    file = request.files.get("xml_file")
+    if not file or file.filename == "":
+        flash("Selecciona un archivo XML.", "danger")
+        return redirect(url_for(endpoint_lista))
+
+    if not file.filename.lower().endswith(".xml"):
+        flash("Solo se permiten archivos con extensión .xml", "danger")
+        return redirect(url_for(endpoint_lista))
+
+    ambito = (request.form.get("ambito") or "general").strip().lower()
+    especialidad_raw = (request.form.get("especialidad_id") or "").strip()
+
+    especialidad_id = None
+    if especialidad_raw:
+        try:
+            especialidad_id = int(especialidad_raw)
+        except ValueError:
+            flash("El ID de especialidad debe ser numérico.", "danger")
+            return redirect(url_for(endpoint_lista))
+
+    creada_por = session.get("user_id") or session.get("id_usuario") or 1
+
+    try:
+        items = parse_moodle_xml(
+            xml_content=file.read(),
+            ambito=ambito,
+            especialidad_id=especialidad_id,
+            creada_por=creada_por,
+        )
+
+        if not items:
+            flash("No se encontraron preguntas de opción múltiple o verdadero/falso en el XML.", "warning")
+            return redirect(url_for(endpoint_lista))
+
+        total = modelPregunta.importar_masivo(db, items)
+        flash(f"Se importaron correctamente {total} preguntas.", "success")
+
+    except Exception as e:
+        flash(f"Error al importar el XML: {e}", "danger")
+
+    return redirect(url_for(endpoint_lista))
