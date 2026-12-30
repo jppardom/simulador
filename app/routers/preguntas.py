@@ -14,7 +14,9 @@ def lista():
         return redirect(url_for("auth.principal"))
     
     preguntas = modelPregunta.get_all(db)
-    return render_template("preguntas/lista.html", preguntas=preguntas)
+    especialidades = modelPregunta.get_especialidades(db)
+
+    return render_template("preguntas/lista.html", preguntas=preguntas, especialidades=especialidades)
 
 @preguntas_bp.route("/crear", methods=['GET', 'POST'])
 def crear():
@@ -66,9 +68,8 @@ def crear():
 @preguntas_bp.route("/importar-xml", methods=["POST"])
 def importar_xml():
     from models.entities.moodle_parser import parse_moodle_xml
-    from app import db  # mantén la misma forma en que importas db en este archivo
+    from app import db
 
-    # Endpoint real de tu vista de listado
     endpoint_lista = "preguntas.lista"
 
     file = request.files.get("xml_file")
@@ -81,14 +82,17 @@ def importar_xml():
         return redirect(url_for(endpoint_lista))
 
     ambito = (request.form.get("ambito") or "general").strip().lower()
-    especialidad_raw = (request.form.get("especialidad_id") or "").strip()
 
     especialidad_id = None
-    if especialidad_raw:
+    if ambito != "general":
+        especialidad_raw = (request.form.get("especialidad_id") or "").strip()
+        if not especialidad_raw:
+            flash("Debes seleccionar una especialidad para el ámbito Específica.", "danger")
+            return redirect(url_for(endpoint_lista))
         try:
             especialidad_id = int(especialidad_raw)
         except ValueError:
-            flash("El ID de especialidad debe ser numérico.", "danger")
+            flash("La especialidad seleccionada no es válida.", "danger")
             return redirect(url_for(endpoint_lista))
 
     creada_por = session.get("user_id") or session.get("id_usuario") or 1
@@ -102,13 +106,84 @@ def importar_xml():
         )
 
         if not items:
-            flash("No se encontraron preguntas de opción múltiple o verdadero/falso en el XML.", "warning")
+            flash("No se encontraron preguntas válidas en el XML.", "warning")
             return redirect(url_for(endpoint_lista))
 
         total = modelPregunta.importar_masivo(db, items)
         flash(f"Se importaron correctamente {total} preguntas.", "success")
-
     except Exception as e:
         flash(f"Error al importar el XML: {e}", "danger")
 
     return redirect(url_for(endpoint_lista))
+
+
+@preguntas_bp.route("/editar/<int:id>", methods=["GET", "POST"])
+def editar(id):
+    from app import db
+
+    if request.method == "POST":
+        enunciado = (request.form.get("enunciado") or "").strip()
+        tipo = (request.form.get("tipo") or "opcion_multiple").strip()
+        ambito = (request.form.get("ambito") or "General").strip()
+        especialidad_raw = (request.form.get("especialidad_id") or "").strip()
+        especialidad_id = int(especialidad_raw) if especialidad_raw else None
+        puntos = float(request.form.get("puntos") or 1)
+        activa = 1 if request.form.get("activa") == "1" else 0
+
+        p_obj = pregunta(
+            id=id,
+            enunciado=enunciado,
+            tipo=tipo,
+            ambito=ambito,
+            especialidad_id=especialidad_id,
+            imagen=None,
+            puntos=puntos,
+            activa=activa,
+            creada_por=session.get("user_id") or session.get("id_usuario") or 1,
+        )
+
+        textos = request.form.getlist("opcion_texto")
+        correctas_idx = request.form.getlist("opcion_correcta")  # índices marcados
+
+        lista_opciones = []
+        for i, texto in enumerate(textos):
+            if not texto.strip():
+                continue
+            lista_opciones.append(
+                opcion(
+                    id=None,
+                    pregunta_id=id,
+                    texto=texto.strip(),
+                    es_correcta=(str(i) in correctas_idx),
+                    orden=len(lista_opciones) + 1,
+                )
+            )
+
+        try:
+            modelPregunta.update(db, p_obj, lista_opciones)
+            flash("Pregunta actualizada correctamente.", "success")
+            return redirect(url_for("preguntas.lista"))
+        except Exception as e:
+            flash(f"Error al actualizar: {e}", "danger")
+            return redirect(url_for("preguntas.editar", id=id))
+
+    # GET
+    p_obj, opciones = modelPregunta.get_by_id(db, id)
+    if not p_obj:
+        flash("Pregunta no encontrada.", "warning")
+        return redirect(url_for("preguntas.lista"))
+
+    return render_template("preguntas/editar.html", pregunta=p_obj, opciones=opciones)
+
+
+@preguntas_bp.route("/eliminar/<int:id>", methods=["POST"])
+def eliminar(id):
+    from app import db
+
+    try:
+        modelPregunta.delete(db, id)
+        flash("Pregunta eliminada correctamente.", "success")
+    except Exception as e:
+        flash(f"Error al eliminar: {e}", "danger")
+
+    return redirect(url_for("preguntas.lista"))

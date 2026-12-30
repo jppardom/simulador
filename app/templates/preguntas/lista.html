@@ -13,9 +13,8 @@
     </a>
 </div>
 
-<!-- ========================================================= -->
-<!-- CARGA MASIVA DE PREGUNTAS (Estilo Imagen 1)               -->
-<!-- ========================================================= -->
+
+<!-- Carga Masiva de Preguntas -->
 <div class="card shadow-sm mb-4">
     <div class="card-body p-4">
         <h5 class="mb-2">
@@ -24,7 +23,7 @@
         </h5>
         <p class="text-muted small mb-3">
             El archivo XML debe ser exportado de Moodle con preguntas de <strong>opción múltiple</strong> y
-            <strong>verdadero/falso</strong>. Las preguntas se registrarán en el ámbito y especialidad indicados.
+            <strong>verdadero/falso</strong>.
         </p>
 
         <form method="POST"
@@ -33,27 +32,28 @@
 
             <div class="form-row mb-2">
                 <div class="col-md-4 mb-2">
-                    <select name="ambito" class="form-control form-control-sm" required>
+                    <select name="ambito" id="ambito-select" class="form-control form-control-sm" required>
+                        <!-- Ajusta los value según tu chk_ambito / formulario normal -->
                         <option value="general">Ámbito: General</option>
                         <option value="especifica">Ámbito: Específica</option>
                     </select>
                 </div>
-                <div class="col-md-4 mb-2">
-                    <input type="number"
-                           name="especialidad_id"
-                           class="form-control form-control-sm"
-                           placeholder="ID Especialidad (si es Específica)">
+
+                <!-- Selector de especialidad (oculto por defecto cuando es General) -->
+                <div class="col-md-5 mb-2" id="div-especialidad" style="display: none;">
+                    <select name="especialidad_id" id="especialidad_id" class="form-control form-control-sm">
+                        <option value="">Seleccione una especialidad...</option>
+                        {% for esp in especialidades %}
+                            <!-- Si usas entidad: esp.id y esp.nombre; si es tupla: esp[0] y esp[1] -->
+                            <option value="{{ esp[0] }}">{{ esp[1] }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
             </div>
 
             <div class="input-group mb-2">
                 <div class="custom-file">
-                    <input type="file"
-                           name="xml_file"
-                           id="xml_file"
-                           class="custom-file-input"
-                           accept=".xml"
-                           required>
+                    <input type="file" name="xml_file" id="xml_file" class="custom-file-input" accept=".xml" required>
                     <label class="custom-file-label" for="xml_file">Seleccionar archivo XML...</label>
                 </div>
             </div>
@@ -64,7 +64,6 @@
         </form>
     </div>
 </div>
-<!-- ========================================================= -->
 
 <div class="card shadow-sm">
     <div class="card-body p-0">
@@ -77,6 +76,7 @@
                         <th>Tipo</th>
                         <th>Ámbito</th>
                         <th>Puntos</th>
+                        <th class="text-center">Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -84,24 +84,28 @@
                     <tr>
                         <td>{{ p.id }}</td>
                         <td>{{ p.enunciado|truncate(60) }}</td>
+                        <td><span class="badge badge-secondary">{{ p.tipo|replace('_', ' ')|capitalize }}</span></td>
                         <td>
-                            <span class="badge badge-secondary">
-                                {{ p.tipo|replace('_', ' ')|capitalize }}
-                            </span>
-                        </td>
-                        <td>
-                            {% if p.ambito == 'general' %}
+                            {% if p.ambito|lower == 'general' %}
                                 <span class="badge badge-info">General</span>
                             {% else %}
                                 <span class="badge badge-warning">Específica</span>
                             {% endif %}
                         </td>
                         <td>{{ p.puntos }}</td>
+                        <td class="text-center">
+                            <a href="{{ url_for('preguntas.editar', id=p.id) }}" class="btn btn-sm btn-primary mr-1" title="Editar">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form action="{{ url_for('preguntas.eliminar', id=p.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('¿Eliminar esta pregunta?');">
+                                <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
                     </tr>
                     {% else %}
-                    <tr>
-                        <td colspan="5" class="text-center py-3">No hay preguntas registradas.</td>
-                    </tr>
+                    <tr><td colspan="6" class="text-center py-3">No hay preguntas registradas.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
@@ -109,11 +113,25 @@
     </div>
 </div>
 
-<!-- Script para mostrar el nombre del archivo seleccionado -->
 <script>
-document.querySelector('.custom-file-input').addEventListener('change', function(e) {
-    var fileName = e.target.files[0] ? e.target.files[0].name : 'Seleccionar archivo XML...';
-    e.target.nextElementSibling.innerText = fileName;
+document.addEventListener('DOMContentLoaded', function () {
+    const ambito = document.getElementById('ambito-select');
+    const divEsp = document.getElementById('div-especialidad');
+    const selEsp = document.getElementById('especialidad_id');
+
+    function actualizar() {
+        if (ambito.value === 'general') {
+            divEsp.style.display = 'none';
+            selEsp.required = false;
+            selEsp.value = '';
+        } else {
+            divEsp.style.display = '';
+            selEsp.required = true;
+        }
+    }
+
+    ambito.addEventListener('change', actualizar);
+    actualizar();
 });
 </script>
 {% endblock %}

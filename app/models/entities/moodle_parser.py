@@ -1,12 +1,50 @@
-# app/models/entities/moodle_parser.py
+# models/entities/moodle_parser.py
+import html
+import re
 import xml.etree.ElementTree as ET
+
 from models.entities.pregunta import pregunta
 from models.entities.opcion import opcion
 
-def _texto_limpio(elem):
+
+def limpiar_html(texto: str) -> str:
+    """
+    Limpia etiquetas HTML de Moodle (<p>, <span>, <strong>, <br>, etc.)
+    y decodifica entidades (&lt;, &gt;, &nbsp;).
+    """
+    if not texto:
+        return ""
+
+    # 1. Decodificar entidades HTML (Moodle a veces las escapa doblemente)
+    for _ in range(3):
+        nuevo = html.unescape(texto)
+        if nuevo == texto:
+            break
+        texto = nuevo
+
+    # 2. Quitar bloques script/style si existieran
+    texto = re.sub(r"<(script|style)[^>]*>.*?</\1>", "", texto, flags=re.I | re.S)
+
+    # 3. Convertir saltos y cierres de bloque en espacio
+    texto = re.sub(r"<br\s*/?>", " ", texto, flags=re.I)
+    texto = re.sub(r"</(p|div|li|tr|h[1-6])>", " ", texto, flags=re.I)
+
+    # 4. Eliminar cualquier etiqueta HTML (<p ...>, <span ...>, <strong>, etc.)
+    texto = re.sub(r"<[^>]*>", "", texto)
+
+    # 5. Limpiar espacios no separables y espacios múltiples
+    texto = texto.replace("\xa0", " ")
+    texto = re.sub(r"\s+", " ", texto).strip()
+
+    return texto
+
+
+def _texto_limpio(elem) -> str:
     if elem is None:
         return ""
-    return "".join(elem.itertext()).strip()
+    crudo = "".join(elem.itertext())
+    return limpiar_html(crudo)
+
 
 def parse_moodle_xml(
     xml_content: bytes,
@@ -15,20 +53,10 @@ def parse_moodle_xml(
     creada_por: int = 1,
     mapeo_tipos: dict = None,
 ) -> list[dict]:
-    """
-    Parsea un XML de Moodle y devuelve una lista de diccionarios:
-      {"pregunta": <pregunta>, "opciones": [<opcion>, ...]}
-
-    Parámetros que no vienen en el XML se asignan desde el formulario/sesión:
-      - ambito
-      - especialidad_id
-      - creada_por
-    """
     if mapeo_tipos is None:
-        # Ajusta según los valores que maneje tu BD (ej. 'multiple', 'vf')
         mapeo_tipos = {
-            "multichoice": "multichoice",
-            "truefalse": "truefalse",
+            "multichoice": "opcion_multiple",
+            "truefalse": "verdadero_falso",
         }
 
     resultado = []
@@ -43,39 +71,32 @@ def parse_moodle_xml(
         if q_type_xml not in ("multichoice", "truefalse"):
             continue
 
-        # Enunciado
-        qtext_elem = q_elem.find("questiontext/text")
-        enunciado = (qtext_elem.text or "").strip() if qtext_elem is not None else ""
+        enunciado = _texto_limpio(q_elem.find("questiontext/text"))
 
-        # Puntos (defaultgrade en Moodle XML)
         grade_elem = q_elem.find("defaultgrade")
         try:
-            puntos = float(grade_elem.text) if grade_elem is not None and grade_elem.text else 1
-            # Si tu columna puntos es entera, puedes hacer int(float(...))
+            puntos = float(grade_elem.text) if grade_elem is not None and grade_elem.text else 1.0
         except ValueError:
-            puntos = 1
+            puntos = 1.0
 
-        # Opciones / respuestas
         opciones = []
         answers = q_elem.findall("answer")
 
         for idx, ans_elem in enumerate(answers, start=1):
             fraction = float(ans_elem.get("fraction", 0) or 0)
-            text_elem = ans_elem.find("text")
-            texto_resp = (text_elem.text or "").strip() if text_elem is not None else ""
+            texto_resp = _texto_limpio(ans_elem.find("text"))
 
-            # Normalizar truefalse a Verdadero/Falso
             if q_type_xml == "truefalse":
                 lower = texto_resp.lower()
-                if lower == "true":
+                if lower in ("true", "verdadero"):
                     texto_resp = "Verdadero"
-                elif lower == "false":
+                elif lower in ("false", "falso"):
                     texto_resp = "Falso"
 
             opciones.append(
                 opcion(
                     id=None,
-                    pregunta_id=None,  # se asigna al insertar en BD
+                    pregunta_id=None,
                     texto=texto_resp,
                     es_correcta=(fraction > 0),
                     orden=idx,
@@ -92,7 +113,6 @@ def parse_moodle_xml(
                     f"Pregunta truefalse inválida (debe tener 1 correcta): {enunciado[:50]}..."
                 )
 
-        # Crear entidad pregunta con los campos exactos de tu clase
         p_obj = pregunta(
             id=None,
             enunciado=enunciado,
